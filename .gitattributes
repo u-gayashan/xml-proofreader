@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Sample XML must stay byte-for-byte as provided, Windows line endings included:
+# the tool has to leave untouched content identical, so git must not convert these files.
+samples/*.xml -text
