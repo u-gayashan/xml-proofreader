@@ -1,9 +1,8 @@
-"""
-Read and write to XML files without changing anything.
+"""Read and write XML files without changing anything else.
 
-lxml re-writes the root element. Everything before it is copied byte-for-byte from the original file.
-
-Eg:- The <?xml ... ?> line, DOCTYPE, top-level comments and after it  trailing comments, the final new line.
+lxml re-writes the root element. Everything before and after it is copied
+byte-for-byte from the original file: the <?xml ...?> line, the DOCTYPE,
+top-level comments, trailing comments and the final newline.
 """
 
 from __future__ import annotations
@@ -17,11 +16,11 @@ from lxml import etree
 
 logger = logging.getLogger(__name__)
 
-#Everything that may come before the root element.
+# Everything that may come before the root element.
 _PROLOG = re.compile(
     rb"""
     (?:
-        \xef\xbb\xbf                  #byte order mark: https://stackoverflow.com/questions/18664712/split-function-add-xef-xbb-xbf-n-to-my-list
+        \xef\xbb\xbf                  # UTF-8 byte order mark
         | \s                          # whitespace
         | <\?.*?\?>                   # <?xml ...?> and other processing instructions
         | <!--.*?-->                  # comments
@@ -32,28 +31,31 @@ _PROLOG = re.compile(
             >
     )*
     """,
-    re.DOTALL | re.VERBOSE
+    re.DOTALL | re.VERBOSE,
 )
 
+
 class XmlError(Exception):
-    """Raised when the XML file can't be read or written on"""
+    """Raised when the XML file can't be read or written."""
+
 
 @dataclass
 class XmlDocument:
     root: etree._Element
-    encoding: str 
-    prolog: bytes # bytes before the root element, written back as it is.
-    epilog: bytes # bytes after the root element, wrtienn back to it as it is.
-    crlf: bool # True if the file uses Windiws line endings
+    encoding: str
+    prolog: bytes  # bytes before the root element, written back as they are
+    epilog: bytes  # bytes after the root element, written back as they are
+    crlf: bool  # True if the file uses Windows line endings
+
 
 def load_xml(path: str | Path) -> XmlDocument:
-    """ Parse an XML file, keeping CDATA, comments, namespaces and whitespace"""
+    """Parse an XML file, keeping CDATA, comments, namespaces and whitespace."""
     path = Path(path)
     if not path.is_file():
         raise XmlError(f"XML file not found: {path}")
     raw = path.read_bytes()
 
-    #strip_cdata=False keeps <![CDATA[...]]> sections. lxml's defaults keep
+    # strip_cdata=False keeps <![CDATA[...]]> sections. lxml's defaults keep
     # comments and whitespace, and never load external entities.
     parser = etree.XMLParser(strip_cdata=False)
 
@@ -74,8 +76,10 @@ def load_xml(path: str | Path) -> XmlDocument:
         epilog=raw[end:],
         crlf=b"\r\n" in raw,
     )
+
+
 def _root_bounds(raw: bytes, root: etree._Element) -> tuple[int, int]:
-    """Byte offests where the root element starts and ends, or (-1, -1)."""
+    """Byte offsets where the root element starts and ends, or (-1, -1)."""
     match = _PROLOG.match(raw)
     start = match.end() if match else 0
 
@@ -85,7 +89,7 @@ def _root_bounds(raw: bytes, root: etree._Element) -> tuple[int, int]:
         opener = b"<!--" if raw.endswith(b"-->", 0, end) else b"<?"
         end = len(raw[: raw.rindex(opener, 0, end)].rstrip())
 
-    # safety check: The root tag must sit exactly at `start`
+    # Safety check: the root tag must sit exactly at `start`.
     name = etree.QName(root).localname
     if root.prefix:
         name = f"{root.prefix}:{name}"
@@ -93,19 +97,22 @@ def _root_bounds(raw: bytes, root: etree._Element) -> tuple[int, int]:
         return start, end
     return -1, -1
 
+
 def find_paragraphs(doc: XmlDocument) -> list[etree._Element]:
     """All <p> elements (in any namespace), in document order, nested ones included."""
     return list(doc.root.iter("{*}p"))
 
+
 def output_path(input_path: str | Path) -> Path:
-    """ samples/input.xml -> samples/input.corrected.xml"""
+    """samples/input.xml -> samples/input.corrected.xml"""
     return Path(input_path).with_suffix(".corrected.xml")
 
+
 def save_xml(doc: XmlDocument, path: str | Path) -> Path:
-    """Write the document, copying the original prolog and epilog unchanged"""
+    """Write the document, copying the original prolog and epilog unchanged."""
     path = Path(path)
     body = etree.tostring(doc.root, encoding=doc.encoding, xml_declaration=False)
-    if doc.crlf: # the parser turns \r\n into \n, so put them back
+    if doc.crlf:  # the parser turns \r\n into \n, so put them back
         body = body.replace(b"\n", b"\r\n")
     try:
         path.write_bytes(doc.prolog + body + doc.epilog)

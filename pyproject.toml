@@ -5,14 +5,12 @@ description = "Proofread XML files from the command line."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "anthropic>=2.18.0",
     "lxml>=6.2.1",
     "openai>=3.66.0",
     "psutil>=7.2.2",
     "pydantic>=2.14.4",
     "python-docx>=1.2.0",
     "python-dotenv>=1.2.4",
-    "tenacity>=9.2.1",
     "typer>=0.29.3",
 ]
 
@@ -29,11 +27,14 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
     "types-lxml>=2026.2.16",
+    "types-psutil>=7.2.2.20261206",
 ]
 
 [tool.ruff.lint]
 # Ruff's defaults plus import sorting, bugbear, pyupgrade, simplify and Ruff's own rules.
 extend-select = ["I", "B", "UP", "SIM", "RUF"]
+# Curly quotes are part of the domain: the style guide asks for them.
+allowed-confusables = ["‘", "’", "“", "”"]
 
 [tool.mypy]
 strict = true

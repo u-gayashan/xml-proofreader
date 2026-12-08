@@ -104,6 +104,14 @@ def test_no_namespace_noise_in_default_namespace_documents() -> None:
     )
 
 
+def test_characters_xml_cannot_hold_are_dropped_from_attributes() -> None:
+    p = etree.fromstring("<p>teh cat</p>")
+    inject_errors(p, [Issue(0, 3, "spelling", "the\x00\x0b", "Typo\x1f")])
+    assert etree.tostring(p) == (
+        b'<p><error type="spelling" correction="the" reason="Typo">teh</error> cat</p>'
+    )
+
+
 def test_paragraph_with_cdata_is_left_alone() -> None:
     parser = etree.XMLParser(strip_cdata=False)
     p = etree.fromstring("<p>teh <code><![CDATA[a < b]]></code></p>", parser)
