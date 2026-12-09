@@ -1,15 +1,5 @@
 # xml-proofreader
 
-A command-line tool that proofreads the `<p>` elements of an XML file with an OpenAI model and a
-style guide (.docx). Each mistake is wrapped in an `<error>` tag with the correction and a short
-reason, for example:
-
-```xml
-since <error type="styleguide" correction="January 2020" reason="No comma between month and year">January, 2020</error>,
-```
-
-The rest of the file isn't changed.
-
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 if you don't have it) and an
@@ -78,20 +68,6 @@ logged.
 Code is in `src/xml_proofreader/`: `cli.py` (command and summary), `pipeline.py` (the steps for one
 file), `xml_io.py`, `rules.py`, `llm.py` (OpenAI), `injector.py` (adds the tags),
 `style_guide.py` and `metrics.py`.
-
-## Limitations
-
-- Only `<p>` elements are checked, as the assignment asks, so headings are left alone even when
-  they break the style guide.
-- An error that spans an inline tag (like `new <b>york</b>`) is skipped.
-- Paragraphs with CDATA are skipped, since an `<error>` tag can't go inside CDATA.
-- lxml rewrites a few things in unusual files: single-quoted attributes get double quotes,
-  `<p></p>` becomes `<p/>`, and character and entity references get expanded. The sample files
-  come out identical apart from the error tags.
-- Straight quotes aren't flagged (that would flag almost every paragraph), but corrections use the
-  curly quotes the style guide asks for.
-- Results change a bit between runs. On `sample_input.xml` my runs found 45 of the 46 errors in
-  the answer key in `samples/README.md`. The one it keeps missing is `common law` → `common-law`.
 
 ## Tests
 
