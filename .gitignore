@@ -23,8 +23,6 @@ htmlcov/
 # Local environment files
 .env
 
-# What the tool writes next to its input (input.xml -> input.corrected.xml)
-*.corrected.xml
 
 # The assignment's style guide is a third-party in-house document: keep it out of the repo
 samples/*.docx
