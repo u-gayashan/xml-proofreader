@@ -45,11 +45,13 @@ It exits with code 1 if something goes wrong, like invalid XML or a rejected API
 request still fails after retries, those paragraphs only get the rule checks and a warning is
 logged.
 
-## How it works
+## Procedure
 
 - The XML is parsed with lxml, keeping CDATA, comments and namespaces. Anything outside the root
   element (like the XML declaration) is copied over unchanged, and Windows line endings are kept.
-- All `<p>` elements are collected in document order, including nested ones.
+- All `<p>` elements are collected in document order, including nested ones. Only `<p>` text is
+  proofread, as the assignment asks, so headings are left as they are even where they break the
+  style guide's title-case rule.
 - Some style guide rules are mechanical (dates, money, a.m./p.m., the preferred word list), so I
   handle them with regexes in `rules.py`. They're instant and free. Each one only runs if its text
   is actually in the style guide you pass in.
